@@ -1,0 +1,4 @@
+seeds: {dev: [1, 2, 3], heldout: [101, 102, 103]}
+bootstrap: 1000
+designs: [template_bump, llm_only, platform, platform_no_sandbox, platform_no_defence, platform_llm_switches, platform_no_routing]
+regression: {baseline: v2, candidate: v3, max_drop: 0.01}

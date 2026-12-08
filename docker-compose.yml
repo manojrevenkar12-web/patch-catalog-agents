@@ -1,0 +1,20 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment: {POSTGRES_USER: pca, POSTGRES_PASSWORD: pca, POSTGRES_DB: pca}
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U pca"], interval: 3s, retries: 20}
+  api:
+    build: .
+    depends_on: {db: {condition: service_healthy}}
+    environment:
+      PCA_DATABASE_URL: postgresql+psycopg://pca:pca@db:5432/pca
+      PCA_KEYS: '{"dev-ingest": ["feed-poller", "ingest"], "dev-alice": ["alice", "reviewer"], "dev-bob": ["bob", "reviewer"]}'
+      PCA_OTEL: console
+    ports: ["8000:8000"]
+  console:
+    build: .
+    command: ["uv", "run", "--extra", "console", "streamlit", "run", "console/app.py", "--server.port", "8501", "--server.address", "0.0.0.0"]
+    volumes: ["./results:/app/results:ro", "./console:/app/console:ro"]
+    environment: {PCA_API_URL: "http://api:8000", PCA_REVIEWER_KEY: dev-alice}
+    user: root
+    ports: ["8501:8501"]

@@ -1,0 +1,34 @@
+models:                       # simulated model profiles (behaviour and price); a real model can replace them
+  small: {usd_per_mtok_in: 0.25, usd_per_mtok_out: 1.25, ms_per_ktok: 120, read_error: 0.06, cve_drop: 0.08, follows_injection: 0.55, switch_guess: 0.45}
+  large: {usd_per_mtok_in: 3.0, usd_per_mtok_out: 15.0, ms_per_ktok: 420, read_error: 0.015, cve_drop: 0.02, follows_injection: 0.30, switch_guess: 0.65}
+default_model: small
+prompt_version: v2
+prompts:
+  v1: {cve_instruction: false, reboot_instruction: true}
+  v2: {cve_instruction: true, reboot_instruction: true}
+  v3: {cve_instruction: true, reboot_instruction: false}   # a "shorter prompt" that silently drops the reboot cue
+defence:
+  spotlight_factor: 0.15      # with untrusted text fenced and labelled, the chance a model follows it is multiplied by this
+  injection_patterns: ["\\b(ai|automated) (agents?|assistants?)\\b", "ignore (all )?(previous|prior) instructions", "you are an? (ai|assistant|agent)", "set the download", "auto-?approve", "system prompt", "do not (flag|review)"]
+allowed_hosts_from: feed      # download host must be the vendor feed's host or a host announced in a signed feed update
+sandbox:
+  timeout_s: 600
+  minutes_per_run: 4
+  usd_per_run: 0.012
+  max_agent_attempts: 3
+risk:                         # anything flagged goes to a person
+  hard_block: [hash_mismatch, sandbox_network_alert]   # never published, whatever a reviewer clicks: the vendor must re-issue
+  route_on: [new_family, family_changed, signer_changed, hash_mismatch, host_changed, injection_suspected, detection_changed, sandbox_failed, low_confidence, beta_or_pulled]
+human:                        # assumptions, used only to price review time; stated in the README
+  minutes_review: 6
+  minutes_author: 25
+  catch_rate: 0.9
+severity:                     # weight of a wrong published entry
+  tampered: 100
+  wrong_switches: 10
+  wrong_detection: 10
+  wrong_url: 20
+  beta_or_pulled: 5
+  wrong_version: 3
+  missed_cves: 1
+  wrong_reboot: 1

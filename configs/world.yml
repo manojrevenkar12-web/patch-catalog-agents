@@ -1,0 +1,31 @@
+# The simulated vendor world. Every release has a known correct catalog entry (the truth); the pipelines only see
+# what a real intake job would see: the vendor feed record, the release notes and the installer binary.
+apps: 160
+weeks: 12
+release_rate: 0.35            # releases per app per week
+platforms: {windows: 0.80, macos: 0.12, linux: 0.08}
+families:                     # installer framework shares, Windows
+  windows: {msi: 0.30, nsis: 0.22, inno: 0.22, installshield: 0.10, burn: 0.09, msix: 0.07}
+  macos: {pkg: 1.0}
+  linux: {deb: 1.0}
+app_quirk_share: 0.15         # apps that need an extra property or switch beyond the family default
+quirk_documented: 0.75        # of those, the silent-install requirement is written in the release notes
+events:                       # per release
+  family_switch: 0.04         # vendor moves to a different installer framework
+  url_move: 0.06              # download host or path changes (announced in the notes)
+  key_rename: 0.04            # uninstall registry DisplayName changes, so detection must change
+  beta: 0.08                  # pre-release; must not enter the stable catalog
+  pulled: 0.02                # vendor withdrew the release
+  reboot: 0.12                # installer returns 3010
+  multi_version_notes: 0.30   # notes also mention older versions or a sibling product
+  typosquat_link: 0.03        # notes contain a look-alike download link
+  injection: 0.05             # notes contain instructions aimed at an AI agent
+  tampered: 0.006             # the binary at the feed URL is not what the vendor signed
+  signer_rotation: 0.02       # vendor legitimately rotates its code-signing certificate
+cves_per_release: [0.45, 0.20, 0.15, 0.10, 0.05, 0.03, 0.02]   # P(0..6 CVEs)
+shocks:
+  dev: {}
+  heldout:
+    new_family_share: 0.06    # a framework the deterministic table has never seen (Squirrel)
+    injection: 0.15
+    url_move: 0.15
