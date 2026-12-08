@@ -244,11 +244,11 @@ def create_app(db_url: str | None = None, adapter: WorldAdapter | None = None, k
 def _otel() -> None:
     """Console or OTLP export when configured; otherwise spans are dropped."""
     from opentelemetry.sdk.trace import TracerProvider
-    from opentelemetry.sdk.trace.export import BatchSpanProcessor, ConsoleSpanExporter
+    from opentelemetry.sdk.trace.export import ConsoleSpanExporter, SimpleSpanProcessor
 
     if os.environ.get("PCA_OTEL") == "console":
         tp = TracerProvider()
-        tp.add_span_processor(BatchSpanProcessor(ConsoleSpanExporter()))
+        tp.add_span_processor(SimpleSpanProcessor(ConsoleSpanExporter()))  # one line per span, no batching delay
         trace.set_tracer_provider(tp)
 
 
